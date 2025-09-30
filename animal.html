@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <title>寵物救助站</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", sans-serif;
+      background-color: #f8f5f2;
+      color: #2c2c2c;
+    }
+    header {
+      background: linear-gradient(90deg, #7d5ba6, #d6bfa7);
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #fff;
+    }
+    header h1 { margin: 0; font-size: 1.8rem; }
+    nav a {
+      color: #fff;
+      margin: 0 12px;
+      text-decoration: none;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+    nav a:hover { color: #2c2c2c; }
+
+    .hero {
+      text-align: center;
+      padding: 80px 20px;
+      background: #fefaf7;
+    }
+    .hero h2 { font-size: 2.2rem; margin-bottom: 10px; color: #7d5ba6; }
+    .hero p { font-size: 1.1rem; margin-bottom: 30px; }
+    .hero img {
+      max-width: 400px;
+      animation: float 3s ease-in-out infinite;
+    }
+    @keyframes float {
+      0% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+      100% { transform: translateY(0); }
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 12px 25px;
+      background: #7d5ba6;
+      color: #fff;
+      border-radius: 30px;
+      text-decoration: none;
+      transition: 0.3s;
+    }
+    .btn:hover { background: #a07ec2; }
+
+    footer {
+      background: #d6bfa7;
+      text-align: center;
+      padding: 20px;
+      margin-top: 40px;
+      color: #2c2c2c;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>寵物救助站</h1>
+    <nav>
+      <a href="index.html">首頁</a>
+      <a href="about.html">關於我們</a>
+      <a href="adopt.html">可領養</a>
+      <a href="help.html">如何幫助</a>
+      <a href="contact.html">聯絡我們</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h2>給流浪動物一個溫暖的家</h2>
+    <p>加入我們，一起為毛小孩打造更好的未來。</p>
+    <a href="adopt.html" class="btn">查看可領養的動物</a>
+    <br><br>
+    <!-- 插圖示意 (來自 unDraw) -->
+    <img src="https://undraw.co/api/illustrations/5f11b2f9-7f02-4e30-bdea-bf6df16fcd6c" alt="寵物插圖">
+  </section>
+
+  <footer>
+    <p>© 2025 寵物救助站 | 用愛延續牠們的生命</p>
+  </footer>
+</body>
+</html>
