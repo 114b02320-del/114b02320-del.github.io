@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>狗狗用品店</title>
+  <style>
+    :root {
+      --main-purple: #8b5cf6;
+      --milk-tea: #d7bfae;
+      --dark-text: #3c2f2f;
+      --light-bg: #faf7f5;
+      --button-hover: #7c3aed;
+    }
+
+    body {
+      font-family: 'Segoe UI', '微軟正黑體', sans-serif;
+      margin: 0;
+      background-color: var(--light-bg);
+      color: var(--dark-text);
+    }
+
+    header {
+      background: linear-gradient(90deg, var(--main-purple), var(--milk-tea));
+      color: white;
+      text-align: center;
+      padding: 50px 20px;
+      border-bottom-left-radius: 40px;
+      border-bottom-right-radius: 40px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    header h1 {
+      font-size: 2.5rem;
+      margin: 0;
+    }
+
+    nav {
+      background-color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 15px 0;
+      border-bottom: 2px solid var(--milk-tea);
+    }
+
+    nav a {
+      color: var(--main-purple);
+      text-decoration: none;
+      font-weight: 600;
+      padding: 10px 18px;
+      margin: 0 8px;
+      border-radius: 25px;
+      transition: 0.3s;
+    }
+
+    nav a:hover {
+      background-color: var(--milk-tea);
+      color: white;
+    }
+
+    .main-content {
+      text-align: center;
+      padding: 50px 20px;
+    }
+
+    .main-content h2 {
+      color: var(--main-purple);
+      font-size: 2rem;
+      margin-bottom: 15px;
+    }
+
+    .product-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 25px;
+      padding: 40px;
+      max-width: 1200px;
+      margin: auto;
+    }
+
+    .product {
+      background-color: white;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.1);
+      transition: 0.3s ease;
+    }
+
+    .product:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 18px rgba(0, 0, 0, 0.15);
+    }
+
+    .product img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+    }
+
+    .product-details {
+      padding: 20px;
+    }
+
+    .product h3 {
+      color: var(--main-purple);
+      margin-bottom: 8px;
+    }
+
+    .product p {
+      font-size: 0.95rem;
+      margin: 5px 0;
+    }
+
+    .product button {
+      background-color: var(--main-purple);
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .product button:hover {
+      background-color: var(--button-hover);
+    }
+
+    .cart {
+      background-color: white;
+      max-width: 850px;
+      margin: 50px auto;
+      padding: 25px;
+      border-radius: 20px;
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .cart h3 {
+      color: var(--main-purple);
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .cart-items li {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid #eee;
+      padding: 10px 0;
+    }
+
+    .total {
+      text-align: right;
+      font-weight: 600;
+      color: var(--dark-text);
+      margin-top: 15px;
+    }
+
+    .cart button {
+      width: 100%;
+      background: var(--milk-tea);
+      color: var(--dark-text);
+      font-weight: 600;
+      border: none;
+      padding: 12px;
+      font-size: 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .cart button:hover {
+      background-color: var(--main-purple);
+      color: white;
+    }
+
+    footer {
+      background-color: var(--main-purple);
+      color: white;
+      text-align: center;
+      padding: 20px 0;
+      border-top-left-radius: 40px;
+      border-top-right-radius: 40px;
+      margin-top: 60px;
+    }
+
+    @media (max-width: 768px) {
+      nav {
+        flex-wrap: wrap;
+      }
+      .product-container {
+        grid-template-columns: 1fr;
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>狗狗用品店</h1>
+    <p>讓您的毛孩享受幸福生活</p>
+  </header>
+
+  <nav>
+    <a href="#home">首頁</a>
+    <a href="#products">商品</a>
+    <a href="#cart">購物車 (<span id="cart-count">0</span>)</a>
+    <a href="#contact">聯絡我們</a>
+  </nav>
+
+  <section id="home">
+    <div class="main-content">
+      <h2>歡迎來到狗狗用品店</h2>
+      <p>精選高品質狗狗用品，讓您的狗狗開心每一天！</p>
+    </div>
+  </section>
+
+  <section id="products">
+    <div class="product-container">
+      <div class="product">
+        <img src="https://via.placeholder.com/300x250?text=狗狗食物" alt="狗狗食物">
+        <div class="product-details">
+          <h3>狗狗食物</h3>
+          <p>高品質狗狗專用食物，營養均衡。</p>
+          <p>NT$ 500</p>
+          <button onclick="addToCart('狗狗食物', 500)">加入購物車</button>
+        </div>
+      </div>
+
+      <div class="product">
+        <img src="https://via.placeholder.com/300x250?text=狗狗玩具" alt="狗狗玩具">
+        <div class="product-details">
+          <h3>狗狗玩具</h3>
+          <p>讓狗狗盡情玩耍，釋放精力。</p>
+          <p>NT$ 200</p>
+          <button onclick="addToCart('狗狗玩具', 200)">加入購物車</button>
+        </div>
+      </div>
+
+      <div class="product">
+        <img src="https://via.placeholder.com/300x250?text=狗狗牽繩" alt="狗狗牽繩">
+        <div class="product-details">
+          <h3>狗狗牽繩</h3>
+          <p>堅固耐用，外出散步必備。</p>
+          <p>NT$ 350</p>
+          <button onclick="addToCart('狗狗牽繩', 350)">加入購物車</button>
+        </div>
+      </div>
+
+      <div class="product">
+        <img src="https://via.placeholder.com/300x250?text=狗狗衣服" alt="狗狗衣服">
+        <div class="product-details">
+          <h3>狗狗衣服</h3>
+          <p>時尚保暖，展現毛孩個性！</p>
+          <p>NT$ 450</p>
+          <button onclick="addToCart('狗狗衣服', 450)">加入購物車</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cart">
+    <div class="cart">
+      <h3>您的購物車</h3>
+      <ul id="cart-items" class="cart-items">
+        <li>目前尚無商品</li>
+      </ul>
+      <div class="total">總金額: <span id="total-price">NT$ 0</span></div>
+      <button onclick="checkout()">結帳</button>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="main-content">
+      <h2>聯絡我們</h2>
+      <p>Email: service@dogshop.com</p>
+      <p>電話: 02-1234-5678</p>
+    </div>
+  </section>
+
+  <footer>
+    <p>&copy; 2025 狗狗用品店 | 版權所有</p>
+  </footer>
+
+  <script>
+    let cart = [];
+    let totalPrice = 0;
+
+    function addToCart(name, price) {
+      cart.push({ name, price });
+      totalPrice += price;
+      updateCart();
+    }
+
+    function updateCart() {
+      const cartItems = document.getElementById('cart-items');
+      cartItems.innerHTML = '';
+      if (cart.length === 0) {
+        cartItems.innerHTML = '<li>目前尚無商品</li>';
+      } else {
+        cart.forEach(item => {
+          const li = document.createElement('li');
+          li.textContent = `${item.name} - NT$ ${item.price}`;
+          cartItems.appendChild(li);
+        });
+      }
+      document.getElementById('cart-count').textContent = cart.length;
+      document.getElementById('total-price').textContent = `NT$ ${totalPrice}`;
+    }
+
+    function checkout() {
+      if (cart.length === 0) {
+        alert('購物車為空！');
+      } else {
+        alert(`感謝購買！總金額為 NT$ ${totalPrice}`);
+        cart = [];
+        totalPrice = 0;
+        updateCart();
+      }
+    }
+  </script>
+
+</body>
+</html>
