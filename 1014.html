@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MindFix — 問題分析與決策輔助原型</title>
+  <style>
+    :root{
+      --purple:#9C8ADE; /* 主色 */
+      --milk:#F6E9D7;   /* 次色 */
+      --bg:#F7F6FB;
+      --card:#FFFFFF;
+      --muted:#666;
+      --glass: rgba(255,255,255,0.6);
+      font-family: 'Noto Sans TC', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; background:linear-gradient(180deg,var(--bg),#fff); color:#222; -webkit-font-smoothing:antialiased;
+      padding:24px; min-height:100vh;
+    }
+    header{display:flex;gap:16px;align-items:center;margin-bottom:18px}
+    .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--purple),#6f5bd8);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:18px;box-shadow:0 6px 18px rgba(124,100,200,0.14)}
+    h1{margin:0;font-size:20px}
+    p.lead{margin:4px 0 0;color:var(--muted);font-size:13px}
+    main{display:grid;grid-template-columns:1fr 420px;gap:18px;align-items:start}
+
+    /* Card */
+    .card{background:var(--card);border-radius:14px;padding:16px;box-shadow:0 6px 18px rgba(30,20,60,0.06)}
+
+    /* Left column */
+    .input-area{display:flex;flex-direction:column;gap:10px}
+    textarea{width:100%;min-height:120px;border-radius:10px;padding:12px;border:1px solid #eee;font-size:14px;resize:vertical}
+    .row{display:flex;gap:8px;align-items:center}
+    .btn{background:var(--purple);color:#fff;padding:10px 12px;border-radius:10px;border:none;cursor:pointer;font-weight:600}
+    .btn.ghost{background:transparent;color:var(--purple);border:1px solid rgba(156,138,222,0.18)}
+    .btn.warn{background:#FF9F43}
+    .small{font-size:13px;color:var(--muted)}
+
+    /* Analysis output */
+    .output{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .panel{padding:12px;border-radius:10px;background:linear-gradient(180deg,var(--glass),#fff)}
+    .panel h3{margin:0 0 8px;font-size:14px}
+    .tag{display:inline-block;padding:6px 8px;border-radius:999px;background:#FBF6FF;color:var(--purple);font-weight:600;margin:4px 6px 0 0}
+
+    /* Decision tools */
+    .tools{display:flex;gap:8px;flex-wrap:wrap}
+    select,input[type="text"]{padding:8px;border-radius:8px;border:1px solid #eee}
+
+    /* Case library */
+    .cases-list{max-height:420px;overflow:auto;padding-right:6px}
+    .case-item{padding:10px;border-radius:10px;border:1px dashed #eee;margin-bottom:8px}
+    .meta{font-size:12px;color:var(--muted)}
+
+    /* Problem tree */
+    .tree{padding:10px;border-radius:8px;background:#fff}
+    .tree ul{list-style:none;padding-left:18px;margin:0}
+    .tree li{margin:6px 0}
+
+    footer{margin-top:18px;font-size:13px;color:var(--muted)}
+    @media(max-width:980px){main{grid-template-columns:1fr;}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">MF</div>
+    <div>
+      <h1>MindFix — 問題分析與決策輔助</h1>
+      <p class="lead">快速把混亂問題拆解成可執行決策，並保存成你的個人案例庫。</p>
+    </div>
+  </header>
+
+  <main>
+    <!-- LEFT: Input & Analysis -->
+    <section class="card input-area" aria-labelledby="input-title">
+      <div>
+        <label id="input-title" style="font-weight:700">描述你目前遇到的問題（或貼上截圖連結）</label>
+        <textarea id="problemInput" placeholder="例如：報告進度延遲，團隊回饋來得慢，且資料整合不一致..." ></textarea>
+      </div>
+
+      <div class="row">
+        <div style="flex:1;display:flex;gap:8px;align-items:center">
+          <select id="frameworkSelect">
+            <option value="auto">自動選擇分析框架</option>
+            <option value="5whys">5 Whys（五個為什麼）</option>
+            <option value="swot">SWOT 分析</option>
+            <option value="proscons">Pros / Cons</option>
+            <option value="mindmap">思維導圖</option>
+          </select>
+          <input type="text" id="tagsInput" placeholder="#tag1 #tag2（用空白分隔）」 style="flex:1" />
+        </div>
+        <button class="btn" id="analyzeBtn">開始分析</button>
+        <button class="btn ghost" id="clearBtn">清除</button>
+      </div>
+
+      <div class="output" id="analysisOutput">
+        <div class="panel" style="min-height:140px">
+          <h3>AI 分析摘要</h3>
+          <div id="aiSummary" class="small">尚未分析 — 輸入問題並按「開始分析」。</div>
+        </div>
+        <div class="panel" style="min-height:140px">
+          <h3>建議行動（立即 / 短期 / 長期）</h3>
+          <div id="actionPlan" class="small">—</div>
+        </div>
+
+        <div class="panel" style="grid-column:span 2">
+          <h3>問題結構視覺化（問題樹）</h3>
+          <div class="tree card" id="problemTree"><em class="small">尚無內容。</em></div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;align-items:center;margin-top:8px">
+        <button class="btn" id="saveCaseBtn">儲存為案例</button>
+        <button class="btn ghost" id="downloadBtn">匯出 JSON</button>
+        <button class="btn" id="quick5Btn">用 5 Whys 快速挖因</button>
+        <div style="flex:1;text-align:right" class="small">MVP：前端模擬 AI 建議（實際可串接外部 AI API）</div>
+      </div>
+
+    </section>
+
+    <!-- RIGHT: Tools & Cases -->
+    <aside>
+      <div class="card" style="margin-bottom:12px">
+        <h3>決策工具箱</h3>
+        <div class="tools" style="margin-top:8px">
+          <button class="btn ghost" id="useSWOT">套用 SWOT</button>
+          <button class="btn ghost" id="useProsCons">套用 Pros/Cons</button>
+          <button class="btn ghost" id="useMindmap">展開思維導圖</button>
+          <button class="btn ghost" id="weeklyReview">本週回顧</button>
+        </div>
+        <div style="margin-top:10px">
+          <label class="small">快速提示</label>
+          <div class="small">輸入具體情境（時間／人／資源），系統能產生更精準建議。</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>個人案例庫</h3>
+        <div class="cases-list" id="casesList">
+          <div class="small">尚無案例 — 儲存你的第一筆案例吧。</div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn" id="clearCases">清空案例庫</button>
+          <button class="btn ghost" id="importBtn">匯入 JSON</button>
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <footer>
+    Tip：這是可直接用於 Chrome / Edge 的單檔 HTML 原型。你可以把它儲存為 .html 並打開來互動。欲串接真實 AI 建議，可將 analyze 部分改為呼叫 OpenAI / 其他 LLM API。
+  </footer>
+
+  <script>
+    // Basic interactive logic + simple "AI" templates for front-end prototype
+    const problemInput = document.getElementById('problemInput');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const aiSummary = document.getElementById('aiSummary');
+    const actionPlan = document.getElementById('actionPlan');
+    const problemTree = document.getElementById('problemTree');
+    const frameworkSelect = document.getElementById('frameworkSelect');
+    const tagsInput = document.getElementById('tagsInput');
+    const saveCaseBtn = document.getElementById('saveCaseBtn');
+    const casesList = document.getElementById('casesList');
+    const clearCases = document.getElementById('clearCases');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const quick5Btn = document.getElementById('quick5Btn');
+
+    // Simple storage (localStorage)
+    const STORAGE_KEY = 'mindfix_cases_v1';
+    function loadCases(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw?JSON.parse(raw):[];
+      }catch(e){return []}
+    }
+    function saveCasesArr(arr){localStorage.setItem(STORAGE_KEY,JSON.stringify(arr));}
+
+    function renderCases(){
+      const arr = loadCases();
+      if(!arr.length){casesList.innerHTML='<div class="small">尚無案例 — 儲存你的第一筆案例吧。</div>';return}
+      casesList.innerHTML='';
+      arr.slice().reverse().forEach((c,idx)=>{
+        const el = document.createElement('div');el.className='case-item';
+        el.innerHTML = `<div style=\"display:flex;justify-content:space-between;align-items:center\"><strong style=\"font-size:14px\">${escapeHTML(c.title||'未命名案例')}</strong><span class=\"meta\">${new Date(c.created).toLocaleString()}</span></div><div class=\"meta\">${escapeHTML((c.tags||[]).join(' '))}</div><div style=\"margin-top:6px\">${escapeHTML(c.summary||'')}</div><div style=\"margin-top:6px;display:flex;gap:8px\"><button class=\"btn ghost\" onclick=\"loadCase(${idx})\">載入</button><button class=\"btn\" onclick=\"deleteCase(${idx})\">刪除</button></div>`;
+        casesList.appendChild(el);
+      })
+    }
+
+    function escapeHTML(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+    function simpleAIanalysis(text){
+      // Naive keyword based suggestions — replace with API calls in real product
+      const lower = text.toLowerCase();
+      const suggestions = [];
+      if(/time|進度|拖延|deadline|時間/.test(lower)) suggestions.push('可能與時間安排或優先順序有關。檢查是否有不必要會議或工作重疊。');
+      if(/溝通|回覆|討論|協調/.test(lower)) suggestions.push('與利益相關者的溝通節點可能不足，考慮建立明確回覆時間與責任人。');
+      if(/資料|數據|資料整合|格式/.test(lower)) suggestions.push('資料來源或格式不一致，建議建立資料規格或自動化檢查流程。');
+      if(/技術|bug|錯誤|程式/.test(lower)) suggestions.push('技術層面可能需先進行小範圍重現錯誤並撰寫 debug 清單。');
+      if(!suggestions.length) suggestions.push('建議從「人／時／事／物」四面向檢查：是否時間、技術、資源或溝通出問題？');
+      return suggestions;
+    }
+
+    function generateActionPlan(text){
+      // Make 3-level action plan
+      const quick = [];
+      const mid = [];
+      const long = [];
+      if(/進度|拖延|deadline|時間/.test(text)){
+        quick.push('列出本週三大優先事項並設定番茄鐘專注時段');
+        mid.push('與團隊協調每日短會（10 分鐘）以同步阻礙');
+        long.push('評估專案資源，是否需調整人力或範圍');
+      } else if(/溝通|回覆|協調/.test(text)){
+        quick.push('發送清楚的會議備忘錄，標明負責人與期限');
+        mid.push('建立SLA（回覆時間）並執行兩週檢驗');
+        long.push('導入溝通規範與工具，例如週會、共用文件');
+      } else if(/資料|數據|格式/.test(text)){
+        quick.push('建立資料範本並請團隊填寫一份範例');
+        mid.push('寫一個簡易的資料驗證腳本或表格檢查器');
+        long.push('建立中央資料庫與 ETL 流程以統一資料來源');
+      } else {
+        quick.push('先列出當前可做的三件事，選一件立刻執行');
+        mid.push('整理目前阻礙與需要的資源，與主管同步');
+        long.push('建立持續回顧機制，避免問題重複發生');
+      }
+      return {quick,mid,long};
+    }
+
+    function buildProblemTree(text){
+      // Very naive split into causes: split by commas and connect
+      const parts = text.split(/[.，,;；]/).map(s=>s.trim()).filter(Boolean);
+      const root = {title: text, causes: []};
+      parts.forEach(p=>{
+        const sub = p.split(/（|\(|\)|:|：/)[0].trim();
+        if(sub.length>8) root.causes.push({title: sub, reasons: ['資料不完整','溝通不足','資源不足'].slice(0, Math.max(1, Math.min(3, Math.floor(Math.random()*3)+1)))});
+        else root.causes.push({title: sub, reasons: ['時間安排','優先順序']});
+      });
+      return root;
+    }
+
+    function renderTree(obj){
+      if(!obj) return '<em class="small">尚無內容。</em>';
+      const ul = document.createElement('ul');
+      ul.innerHTML = `<li><strong>問題：${escapeHTML(obj.title)}</strong></li>`;
+      obj.causes.forEach(c=>{
+        const li = document.createElement('li');
+        li.innerHTML = `<div style=\"font-weight:600\">${escapeHTML(c.title)}</div>`;
+        const reasons = document.createElement('ul');
+        c.reasons.forEach(r=>{const rli=document.createElement('li');rli.textContent=r;reasons.appendChild(rli)});
+        li.appendChild(reasons);
+        ul.appendChild(li);
+      });
+      return ul;
+    }
+
+    analyzeBtn.addEventListener('click', ()=>{
+      const text = problemInput.value.trim();
+      if(!text){alert('請先輸入你遇到的問題描述。');return}
+      aiSummary.innerHTML = '<em class="small">分析中…（前端模擬）</em>';
+      setTimeout(()=>{
+        const suggestions = simpleAIanalysis(text);
+        aiSummary.innerHTML = suggestions.map(s=>`<div class=\"tag\">${escapeHTML(s)}</div>`).join('');
+        const plan = generateActionPlan(text);
+        actionPlan.innerHTML = `<strong>立即：</strong><div class=\"small\">${escapeHTML(plan.quick.join(' / '))}</div><hr style=\"border:none;border-top:1px dashed #eee;margin:6px 0\"><strong>短期：</strong><div class=\"small\">${escapeHTML(plan.mid.join(' / '))}</div><hr style=\"border:none;border-top:1px dashed #eee;margin:6px 0\"><strong>長期：</strong><div class=\"small\">${escapeHTML(plan.long.join(' / '))}</div>`;
+        const tree = buildProblemTree(text);
+        problemTree.innerHTML='';
+        problemTree.appendChild(renderTree(tree));
+      },350);
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', ()=>{
+      problemInput.value='';aiSummary.innerHTML='尚未分析 — 輸入問題並按「開始分析」。';actionPlan.innerHTML='—';problemTree.innerHTML='<em class="small">尚無內容。</em>';
+    });
+
+    // Save case
+    saveCaseBtn.addEventListener('click', ()=>{
+      const text = problemInput.value.trim();
+      if(!text){alert('請先輸入問題再儲存。');return}
+      const arr = loadCases();
+      const title = text.split(/[.，,;；]/)[0].slice(0,60);
+      const tags = (tagsInput.value||'').split(/\s+/).filter(Boolean);
+      const summary = aiSummary.textContent || '';
+      const newCase = {title,problem:text,tags,summary,created:Date.now()};
+      arr.push(newCase);saveCasesArr(arr);renderCases();alert('已儲存案例');
+    });
+
+    clearCases.addEventListener('click', ()=>{
+      if(confirm('確定要清空所有案例？')){saveCasesArr([]);renderCases();}
+    });
+
+    // Download JSON
+    downloadBtn.addEventListener('click', ()=>{
+      const arr = loadCases();
+      const blob = new Blob([JSON.stringify(arr, null, 2)],{type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');a.href=url;a.download='mindfix_cases.json';a.click();URL.revokeObjectURL(url);
+    });
+
+    // Quick 5 whys — open prompt area and auto-fill
+    quick5Btn.addEventListener('click', ()=>{
+      const text = problemInput.value.trim();
+      if(!text){alert('請先輸入問題。');return}
+      // Simple interactive 5 whys simulation
+      let whyCount = 0; let root = text; const chain = [];
+      while(whyCount<5){
+        const reason = prompt(`第 ${whyCount+1} 個為什麼：為什麼會發生：\n\n${root}\n\n（輸入你認為的原因，或按取消結束）`);
+        if(!reason) break; chain.push(reason); root = reason; whyCount++;
+      }
+      if(chain.length){
+        aiSummary.innerHTML = `<div class=\"small\"><strong>5 Whys 結果：</strong><br>${chain.map((c,i)=>`${i+1}. ${escapeHTML(c)}`).join('<br>')}</div>`;
+        actionPlan.innerHTML = '<div class="small">建議：針對第 3 條原因開始設計一個可執行步驟；若第 5 條仍然是系統性問題，考慮長期修正。</div>';
+        const tree = {title:text, causes: chain.map(c=>({title:c, reasons:['手動輸入']}))};
+        problemTree.innerHTML='';problemTree.appendChild(renderTree(tree));
+      }
+    });
+
+    // Case operations from list (global functions for inline handlers)
+    window.loadCase = function(reverseIdx){
+      // idx based on reversed render: convert
+      const arr = loadCases();
+      const idx = arr.length-1-reverseIdx; if(!arr[idx]) return;
+      const c = arr[idx]; problemInput.value=c.problem; tagsInput.value=(c.tags||[]).join(' ');
+      aiSummary.textContent = c.summary || '已載入案例摘要';
+      actionPlan.innerHTML = '<div class="small">已載入，請按「開始分析」取得即時建議或修改。</div>';
+      problemTree.innerHTML='';problemTree.appendChild(renderTree({title:c.problem,causes:[] }));
+    }
+    window.deleteCase = function(reverseIdx){
+      if(!confirm('確定刪除此案例？')) return;
+      const arr = loadCases(); const idx = arr.length-1-reverseIdx; arr.splice(idx,1); saveCasesArr(arr); renderCases();
+    }
+
+    // Decision tools quick actions (very simple)
+    document.getElementById('useSWOT').addEventListener('click', ()=>{
+      const text = problemInput.value.trim(); if(!text){alert('先輸入問題再套用 SWOT');return}
+      aiSummary.innerHTML = '<div class="small"><strong>SWOT 問題導引：</strong><ul><li>Strengths：團隊或專案有何優勢？</li><li>Weaknesses：目前最弱的環節？</li><li>Opportunities：有無外部機會可以利用？</li><li>Threats：外部風險為何？</li></ul></div>';
+    });
+    document.getElementById('useProsCons').addEventListener('click', ()=>{
+      const text = problemInput.value.trim(); if(!text){alert('先輸入問題再套用 Pros/Cons');return}
+      aiSummary.innerHTML = '<div class="small"><strong>Pros / Cons：</strong><div>請列出備選方案，並為每方案列出優點與缺點（可用 1-3 個要點）。</div></div>';
+    });
+    document.getElementById('useMindmap').addEventListener('click', ()=>{
+      const text = problemInput.value.trim(); if(!text){alert('先輸入問題再展開思維導圖');return}
+      aiSummary.innerHTML = '<div class="small">已展開思維導圖（視覺化在問題樹下方）。請將要素拖入節點並分層。</div>';
+    });
+
+    // initial render
+    renderCases();
+
+  </script>
+</body>
+</html>
